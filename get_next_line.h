@@ -5,23 +5,29 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/15 11:12:51 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/16 11:38:49 by ykhaldou         ###   ########.fr       */
+/*   Created: 2026/11/29 15:51:34 by ykhaldou          #+#    #+#             */
+/*   Updated: 2026/11/30 10:30:21 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
 
+# include <stdlib.h>
 # include <unistd.h>
-#include <stdlib.h>
-# define BUFFER_SIZE 42
+
+# ifndef BUFFER_SIZE
+#  define BUFFER_SIZE 42
+# endif
 
 char	*get_next_line(int fd);
-char	*stashtrim(char *stash);
-char	*get_line(char *stash);
-char	*append(char *stash, char *buffer, ssize_t ret);
-int	strnonl(char *stash);
-ssize_t	ft_strlen(char *str);
+char	*read_line(int fd, char *stash);
+char	*extract_line(char *stash);
+char	*update_stash(char *stash);
+size_t	ft_strlen(char *s);
+char	*ft_strchr(char *s, int c);
+char	*ft_strjoin(char *stash, char *buff);
+char	*ft_substr(char *s, size_t start, size_t len);
+void	*ft_free_null(char *p);
 
 #endif

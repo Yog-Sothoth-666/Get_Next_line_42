@@ -5,44 +5,82 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/15 11:12:48 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/16 11:37:37 by ykhaldou         ###   ########.fr       */
+/*   Created: 2026/11/29 15:40:07 by ykhaldou          #+#    #+#             */
+/*   Updated: 2026/11/30 10:46:28 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
+char	*read_line(int fd, char *stash)
+{
+	char	*buff;
+	ssize_t	ret;
+
+	buff = malloc(BUFFER_SIZE + 1);
+	if (!buff)
+		return (ft_free_null(stash));
+	ret = 1;
+	while (ret > 0 && !ft_strchr(stash, '\n'))
+	{
+		ret = read(fd, buff, BUFFER_SIZE);
+		if (ret < 0)
+		{
+			free(buff);
+			return (ft_free_null(stash));
+		}
+		buff[ret] = '\0';
+		stash = ft_strjoin(stash, buff);
+		if (!stash)
+			return (ft_free_null(buff));
+	}
+	free(buff);
+	return (stash);
+}
+
+char	*extract_line(char *stash)
+{
+	size_t	i;
+
+	i = 0;
+	if (!stash || !stash[i])
+		return (NULL);
+	while (stash[i] != '\n' && stash[i])
+		i++;
+	if (stash[i] == '\n')
+		i++;
+	return (ft_substr(stash, 0, i));
+}
+
+char	*update_stash(char *stash)
+{
+	char	*nl;
+	char	*update;
+
+	nl = ft_strchr(stash, '\n');
+	if (!nl || !nl[1])
+		return (ft_free_null(stash));
+	update = ft_substr(nl + 1, 0, ft_strlen(nl + 1));
+	free(stash);
+	return (update);
+}
+
 char	*get_next_line(int fd)
 {
-	char		buffer[BUFFER_SIZE];
 	static char	*stash;
-	ssize_t		ret;
 	char		*line;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	while (strnonl(stash))
-	{
-		ret = read(fd, buffer, BUFFER_SIZE);
-		if (ret == -1)
-		{
-			free(stash);
-			stash = NULL;
-			return (NULL);
-		}
-		else if (ret == 0)
-			break ;
-		stash = append(stash, buffer, ret);
-		if (!stash)
-			return (NULL);
-	}
-	line = get_line(stash);
+	stash = read_line(fd, stash);
+	if (!stash)
+		return (NULL);
+	line = extract_line(stash);
 	if (!line)
 	{
-		free(stash);
-		stash = NULL;
+		stash = ft_free_null(stash);
 		return (NULL);
 	}
-	stash = stashtrim(stash);
+	stash = update_stash(stash);
 	return (line);
 }

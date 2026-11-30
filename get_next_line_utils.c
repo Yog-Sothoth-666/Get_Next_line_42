@@ -5,110 +5,87 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/15 11:12:45 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/16 11:37:13 by ykhaldou         ###   ########.fr       */
+/*   Created: 2026/11/29 15:52:59 by ykhaldou          #+#    #+#             */
+/*   Updated: 2026/11/30 10:44:43 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-ssize_t	ft_strlen(char *str)
+size_t	ft_strlen(char *s)
 {
-	ssize_t	len;
-
-	len = 0;
-	if (!str)
-		return (0);
-	while (str[len])
-		len++;
-	return (len);
-}
-
-int	strnonl(char *stash)
-{
-	if (!stash)
-		return (1);
-	while (*stash)
-	{
-		if (*stash == '\n')
-			return (0);
-		stash++;
-	}
-	return (1);
-}
-
-char	*append(char *stash, char *buffer, ssize_t ret)
-{
-	ssize_t	len;
-	ssize_t	i;
-	char	*new;
-
-	i = -1;
-	len = ft_strlen(stash);
-	new = malloc(len + ret + 1);
-	if (!new)
-	{
-		free(stash);
-		return (NULL);
-	}
-	new[len + ret] = '\0';
-	while (++i < len)
-		new[i] = stash[i];
-	i = -1;
-	while (++i < ret)
-		new[i + len] = buffer[i];
-	free(stash);
-	return (new);
-}
-
-char	*get_line(char *stash)
-{
-	char	*line;
-	ssize_t	i;
-
-	if (!stash || !stash[0])
-		return (NULL);
-	i = 0;
-	while (stash[i] && stash[i] != '\n')
-		i++;
-	if (stash[i] == '\n')
-		i++;
-	line = malloc(i + 1);
-	if (!line)
-		return (NULL);
-	line[i] = '\0';
-	while (--i >= 0)
-		line[i] = stash[i];
-	return (line);
-}
-
-char	*stashtrim(char *stash)
-{
-	char	*new;
-	ssize_t	i;
-	ssize_t	j;
+	size_t i;
 
 	i = 0;
-	j = ft_strlen(stash);
-	while (stash[i] && stash[i] != '\n')
+	while (s && s[i])
 		i++;
-	if (stash[i] == '\n')
-		i++;
-	if (!stash[i])
-	{
-		free(stash);
+	return (i);
+}
+
+void	*ft_free_null(char *ptr)
+{
+	free(ptr);
+	return (NULL);
+}
+
+char	*ft_strchr(char *s, int c)
+{
+	if (!s)
 		return (NULL);
-	}
-	new = malloc(j - i + 1);
-	if (!new)
+	while (*s)
 	{
-		free(stash);
-		return (NULL);
+		if (*s == (char)c)
+			return (s);
+		s++;
 	}
+	if ((char)c == '\0')
+		return (s);
+	return (NULL);
+}
+
+char	*ft_strjoin(char *stash, char *buff)
+{
+	size_t	i;
+	size_t	j;
+	char	*tmp;
+
+	i = 0;
 	j = 0;
-	while (stash[i])
-		new[j++] = stash[i++];
-	new[j] = '\0';
+	tmp = malloc(ft_strlen(stash) + ft_strlen(buff) + 1);
+	if (!tmp)
+		return (ft_free_null(stash));
+	while (stash && stash[i])
+	{
+		tmp[i] = stash[i];
+		i++;
+	}
+	while (buff[j])
+	{
+		tmp[i + j] = buff[j];
+		j++;
+	}
+	tmp[i + j] = '\0';
 	free(stash);
+	return (tmp);
+}
+char	*ft_substr(char *s, size_t start, size_t len)
+{
+	size_t	i;
+	char	*new;
+
+	i = 0;
+	if (!s)
+		return (NULL);
+	new = malloc(len + 1);
+	if (!new)
+		return (NULL);
+	while (i < len)
+	{
+		new[i] = s[start + i];
+		i++;
+	}
+	new[i] = '\0';
 	return (new);
 }
+
+
