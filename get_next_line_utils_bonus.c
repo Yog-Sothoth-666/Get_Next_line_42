@@ -6,7 +6,7 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 15:52:59 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/12/02 11:37:06 by ykhaldou         ###   ########.fr       */
+/*   Updated: 2026/12/04 09:34:30 by ykhaldou         ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 size_t	ft_strlen(char *s)
 {
-	size_t i;
+	size_t	i;
 
 	i = 0;
 	while (s && s[i])
@@ -68,6 +68,7 @@ char	*ft_strjoin(char *stash, char *buff)
 	free(stash);
 	return (tmp);
 }
+
 char	*ft_substr(char *s, size_t start, size_t len)
 {
 	size_t	i;
@@ -87,5 +88,3 @@ char	*ft_substr(char *s, size_t start, size_t len)
 	new[i] = '\0';
 	return (new);
 }
-
-

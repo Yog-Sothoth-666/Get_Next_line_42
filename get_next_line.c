@@ -6,7 +6,7 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 15:40:07 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/30 10:46:28 by ykhaldou         ###   ########.fr       */
+/*   Updated: 2026/12/04 10:04:16 by ykhaldou         ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ char	*read_line(int fd, char *stash)
 	char	*buff;
 	ssize_t	ret;
 
-	buff = malloc(BUFFER_SIZE + 1);
+	buff = malloc((size_t)BUFFER_SIZE + 1);
 	if (!buff)
 		return (ft_free_null(stash));
 	ret = 1;

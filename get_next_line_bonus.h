@@ -6,12 +6,12 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 15:51:34 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/12/02 11:34:46 by ykhaldou         ###   ########.fr       */
+/*   Updated: 2026/12/04 09:31:30 by ykhaldou         ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef GET_NEXT_LINE_H
-# define GET_NEXT_LINE_H
+#ifndef GET_NEXT_LINE_BONUS_H
+# define GET_NEXT_LINE_BONUS_H
 
 # include <stdlib.h>
 # include <unistd.h>
