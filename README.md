@@ -68,22 +68,19 @@ The buffer size is chosen at compile time.
 **Mandatory part**
 
 ```sh
-cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 \
-   get_next_line.c get_next_line_utils.c main.c -o gnl
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c -o gnl
 ```
 
 **Without the flag** (uses the default defined in `get_next_line.h`)
 
 ```sh
-cc -Wall -Wextra -Werror \
-   get_next_line.c get_next_line_utils.c main.c -o gnl
+cc -Wall -Wextra -Werror get_next_line.c get_next_line_utils.c main.c -o gnl
 ```
 
 **Bonus part**
 
 ```sh
-cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 \
-   get_next_line_bonus.c get_next_line_utils_bonus.c main_bonus.c -o gnl_bonus
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line_bonus.c get_next_line_utils_bonus.c main_bonus.c -o gnl_bonus
 ```
 
 ### Usage
@@ -121,7 +118,7 @@ Run it:
 
 ```sh
 ./gnl file.txt          # read a file
-./gnl /dev/stdin        # read standard input (Ctrl-J for newline, Ctrl-D to end)
+./gnl /dev/stdin        # read standard input (Ctrl-D to end)
 ```
 
 ## Algorithm
