@@ -23,7 +23,7 @@
 char	*get_next_line(int fd);
 char	*read_line(int fd, char *stash);
 char	*extract_line(char *stash);
-char	*update_stash(char *stash);
+char	*update_stash(char *stash, char **line);
 size_t	ft_strlen(char *s);
 char	*ft_strchr(char *s, int c);
 char	*ft_strjoin(char *stash, char *buff);

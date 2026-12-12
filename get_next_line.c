@@ -6,7 +6,7 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 15:40:07 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/12/04 10:04:16 by ykhaldou         ###   LAUSANNE.ch       */
+/*   Updated: 2026/12/12 11:25:53 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ char	*read_line(int fd, char *stash)
 	if (!buff)
 		return (ft_free_null(stash));
 	ret = 1;
-	while (ret > 0 && !ft_strchr(stash, '\n'))
+	while (ret > 0)
 	{
 		ret = read(fd, buff, BUFFER_SIZE);
 		if (ret < 0)
@@ -33,6 +33,8 @@ char	*read_line(int fd, char *stash)
 		stash = ft_strjoin(stash, buff);
 		if (!stash)
 			return (ft_free_null(buff));
+		if (ft_strchr(stash, '\n'))
+			break ;
 	}
 	free(buff);
 	return (stash);
@@ -52,7 +54,7 @@ char	*extract_line(char *stash)
 	return (ft_substr(stash, 0, i));
 }
 
-char	*update_stash(char *stash)
+char	*update_stash(char *stash, char **line)
 {
 	char	*nl;
 	char	*update;
@@ -61,11 +63,13 @@ char	*update_stash(char *stash)
 	if (!nl || !nl[1])
 		return (ft_free_null(stash));
 	update = ft_substr(nl + 1, 0, ft_strlen(nl + 1));
+	if (!update)
+		*line = ft_free_null(*line);
 	free(stash);
 	return (update);
 }
 
-char	*get_next_line(int fd)
+char	*get_next_line(int fd)	
 {
 	static char	*stash;
 	char		*line;
@@ -81,6 +85,6 @@ char	*get_next_line(int fd)
 		stash = ft_free_null(stash);
 		return (NULL);
 	}
-	stash = update_stash(stash);
+	stash = update_stash(stash, &line);
 	return (line);
 }
