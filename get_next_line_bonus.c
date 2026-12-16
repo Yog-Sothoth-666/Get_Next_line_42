@@ -6,7 +6,7 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 15:40:07 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/12/02 11:49:00 by ykhaldou         ###   ########.fr       */
+/*   Updated: 2026/12/14 10:37:50 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ char	*extract_line(char *stash)
 	size_t	i;
 
 	i = 0;
-	if (!stash || !stash[i])
+	if (!stash[i])
 		return (NULL);
 	while (stash[i] != '\n' && stash[i])
 		i++;

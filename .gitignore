@@ -1,7 +1,3 @@
-a.out
-main.c
 *.o
 *.a
 test.txt
-test
-test.c

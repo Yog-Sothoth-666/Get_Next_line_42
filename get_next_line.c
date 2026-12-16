@@ -45,7 +45,7 @@ char	*extract_line(char *stash)
 	size_t	i;
 
 	i = 0;
-	if (!stash || !stash[i])
+	if (!stash[i])
 		return (NULL);
 	while (stash[i] != '\n' && stash[i])
 		i++;
@@ -69,7 +69,7 @@ char	*update_stash(char *stash, char **line)
 	return (update);
 }
 
-char	*get_next_line(int fd)	
+char	*get_next_line(int fd)
 {
 	static char	*stash;
 	char		*line;

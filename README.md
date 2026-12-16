@@ -107,8 +107,6 @@ int	main(int ac, char **av)
 	if (ac != 2)
 		return (1);
 	fd = open(av[1], O_RDONLY);
-	if (fd < 0)
-		return (1);
 	line = get_next_line(fd);
 	while (line)
 	{
@@ -126,7 +124,6 @@ Run it:
 ```sh
 ./gnl file.txt          # read a file
 ./gnl /dev/stdin        # read standard input (Ctrl-D to end)
-cat file.txt | ./gnl /dev/stdin   # read from a pipe
 ```
 
 ---
@@ -170,7 +167,7 @@ get_next_line(fd)
 1. **Fill (`read_line`).** A temporary buffer of `BUFFER_SIZE + 1` bytes is
    allocated (`+ 1` for the `'\0'`). Each call
    performs **at least one `read`**, even when a complete line is already
-   stored from a previous call (see [Design choices](#design-choices-and-justification)).
+   stored from a previous call.
    After each `read`, the bytes are terminated with `'\0'` and appended to the
    stash; the loop stops as soon as the stash contains a `\n` or `read`
    returns `0` (EOF). If `read` returns `-1`, the buffer and the stash are
@@ -198,104 +195,6 @@ Each descriptor owns an independent stash, so alternating reads on fd 3, 4 and
 5 never mix data. A descriptor outside `0 <= fd < MAX_FD` returns `NULL` (this
 also protects against an out-of-bounds access). Each slot is freed when its
 own descriptor reaches EOF or fails.
-
----
-
-## Design choices and justification
-
-### Why a `static` variable
-
-`read` consumes data, so what was read past the first `\n` must survive until
-the next call. A local variable dies when the function returns, and a global
-variable is forbidden. A `static` local variable has the lifetime of the
-program but is only visible inside `get_next_line`, and it is automatically
-initialised to `NULL` before `main` starts. Only the **pointer** is static:
-the text it points to lives on the heap and is replaced (new block allocated,
-old block freed) as the stash grows and shrinks.
-
-### Data types
-
-| Type / declaration | Where | Why this type |
-|--------------------|-------|---------------|
-| `ssize_t ret` | `read_line` | `read` returns `ssize_t`, a **signed** type, so it can report `-1` for an error. Stored in `size_t`, `-1` would become a huge positive number: `ret < 0` would never be true and `buff[ret]` would write out of bounds. |
-| `size_t i`, `j`, `len`, `start` | utils, `extract_line` | Lengths and indexes are never negative, and `size_t` is the type `malloc` takes and the type able to represent any object size. |
-| `char *stash` | static | A heap-allocated, `'\0'`-terminated string: it can be any length, and the standard string logic (search, copy) applies to it. |
-| `static char *stash[MAX_FD]` | bonus | One single static variable (an array of 1024 pointers, 8 KiB, all `NULL` at start). Indexing by `fd` gives each descriptor its own stash with direct access. |
-| `char *buff` (heap) | `read_line` | `BUFFER_SIZE` can be very large (e.g. 10000000): a 10 MB local array could overflow the stack (often limited to 8 MB), so the buffer is allocated with `malloc` and freed before returning. |
-| `(size_t)BUFFER_SIZE + 1` | `read_line` | `BUFFER_SIZE` is pasted as an `int` literal. With `BUFFER_SIZE=2147483647`, `BUFFER_SIZE + 1` would overflow `int` (undefined behaviour). The cast is applied **before** the addition, so the sum is computed in `size_t`. |
-
-### Why at least one `read` per call
-
-A descriptor can be closed (or become invalid) between two calls while lines
-are still stored in the stash. The only way to find out is to ask the kernel,
-and the only allowed call is `read(fd, buff, BUFFER_SIZE)`. So every call
-performs one `read` before using the stash:
-
-- if `read` returns `-1`, the descriptor is no longer usable: the stash is
-  freed and `NULL` is returned, instead of returning lines from a descriptor
-  that was closed;
-- otherwise the bytes are kept in the stash and the line is returned as usual.
-
-The subject asks to *try* to read as little as possible: the function never
-reads the whole file in advance, it stops as soon as a `\n` is available, and
-reads at most one chunk more than strictly needed per call. That one extra
-`read` is the cost of detecting a closed descriptor.
-
-### Why an array for the bonus
-
-An array indexed by `fd` needs no search and no extra functions, and it is a
-single static variable as the subject requires. `MAX_FD` is
-1024, the usual default limit of open files per process (`ulimit -n`); it can
-be changed with `-D MAX_FD=n`. `OPEN_MAX` is not used because it is not
-defined on every system.
-
----
-
-## Error handling and memory
-
-Every `malloc` is checked, and every path that returns frees what it owns:
-
-| Situation | Returned | Memory |
-|-----------|----------|--------|
-| `fd < 0` or `BUFFER_SIZE <= 0` | `NULL` | nothing allocated, stash untouched |
-| `malloc` of the read buffer fails | `NULL` | stash freed |
-| `read` returns `-1` (invalid fd, fd closed between calls, directory...) | `NULL` | buffer and stash freed |
-| `malloc` fails while joining (`ft_strjoin`) | `NULL` | buffer and stash freed |
-| `malloc` fails while copying the line (`extract_line`) | `NULL` | stash freed |
-| `malloc` fails while copying the remainder (`update_stash`) | `NULL` | line and stash freed |
-| End of file with nothing left | `NULL` | stash freed |
-| Last line without `\n` | the line | stash freed |
-| Normal line | the line | old stash freed, remainder kept |
-
-After reading a file to the end, Valgrind reports no memory in use. If the
-caller stops before the end, the static stash still holds the unread text
-("still reachable"): this is expected, since only the caller knows it stopped.
-
-### Edge cases
-
-| Input | Result |
-|-------|--------|
-| Empty file | `NULL` on the first call |
-| File containing only `\n` | `"\n"`, then `NULL` |
-| Last line without `\n` | that line without `\n`, then `NULL` |
-| Several empty lines (`"\n\n\n"`) | `"\n"` three times, then `NULL` |
-| `BUFFER_SIZE` = 1 | correct, one `read` per byte |
-| `BUFFER_SIZE` larger than the file | correct, the remaining lines come from the stash |
-| Standard input / pipe | correct (`./gnl /dev/stdin`) |
-| Invalid fd (`-1`, never opened, write-only, directory) | `NULL`, no leak |
-| fd closed between two calls | `NULL`, stash freed, no leak |
-| Binary file | undefined behaviour (allowed by the subject) |
-
-### Limitations
-
-- Each call copies the remainder of the stash, and performs one `read` even
-  when a line is already stored. With very short lines and a very large
-  `BUFFER_SIZE`, this makes reading big files slower.
-- Bonus: descriptors `>= 1024` are rejected. If a descriptor is closed while
-  its stash still holds text and `open` gives the same number to another file
-  before the next call, `read` succeeds on the new file, so the old leftover
-  text is returned in front of the new file's first line. Reading to the end
-  before closing avoids this.
 
 ## Resources
 
